@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /admin-ui
 Sitemap: https://www.sigazette.com/sitemap.xml
