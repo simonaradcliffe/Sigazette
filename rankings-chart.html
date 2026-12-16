@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Power rankings movement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one wide card holding the chart, stat tiles above it, a data table below. Sigazette's green-and-paper look. */
+:root{
+  --bg:#f9f8f5; --surface:#ffffff; --ink:#191919; --muted:#666666;
+  --grid:#e7e7e7; --axis:#c2c2c2; --quiet:#a9a9a9; --band:rgba(26,60,46,.06);
+  --accent:#1a3c2e; --accent-ink:#ffffff; --border:rgba(11,11,11,.10);
+  --s1:#257de0; --s2:#f47230; --s3:#00b894;
+  --display:"Playfair Display",Georgia,serif; --ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101412; --surface:#191919; --ink:#efefef; --muted:#9c9c9c;
+    --grid:#303030; --axis:#474747; --quiet:#6a6a6a; --band:rgba(127,184,154,.09);
+    --accent:#7fb89a; --accent-ink:#0b0b0b; --border:rgba(255,255,255,.10);
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101412; --surface:#191919; --ink:#efefef; --muted:#9c9c9c;
+  --grid:#303030; --axis:#474747; --quiet:#6a6a6a; --band:rgba(127,184,154,.09);
+  --accent:#7fb89a; --accent-ink:#0b0b0b; --border:rgba(255,255,255,.10);
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 48px}
+.kicker{margin:0 0 6px;font:700 12px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0 0 8px;font:700 clamp(28px,5vw,40px)/1.1 var(--display);text-wrap:balance}
+.sub{margin:0 0 22px;max-width:62ch;color:var(--muted);font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.tile .lab{font:600 12px/1.2 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tile .val{margin-top:6px;font:700 26px/1.1 var(--ui)}
+.tile .note{margin-top:4px;color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--axis);border-radius:8px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink);font:600 14px/1 var(--ui);padding:10px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg button+button{border-left:1px solid var(--axis)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.hint{margin:0;color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.chip{appearance:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--axis);background:transparent;color:var(--ink);font:600 14px/1 var(--ui);padding:7px 10px;border-radius:999px;cursor:pointer}
+.chip .sw{width:10px;height:10px;border-radius:50%;border:2px solid var(--quiet);background:transparent}
+.chip .rk{color:var(--muted);font-weight:400}
+.chip[aria-pressed="true"]{border-color:var(--ink)}
+.chip[aria-pressed="true"] .sw{border-color:transparent}
+.clear{appearance:none;border:0;background:transparent;color:var(--muted);font:600 14px/1 var(--ui);text-decoration:underline;cursor:pointer;padding:7px 4px}
+#chart{position:relative;width:100%}
+#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.14);max-width:220px;display:none;z-index:2}
+#tip b{display:block;font-size:14px}
+.note-line{margin:10px 0 0;color:var(--muted);font-size:13.5px}
+details{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+summary{cursor:pointer;font:600 14px/1.2 var(--ui)}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--grid)}
+th{font-weight:600;color:var(--muted)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+td.t10{font-weight:700}
+td.chg{font-weight:600}
+th a{color:inherit}
+.foot{margin:14px 2px 0;color:var(--muted);font-size:13.5px}
+.foot a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="kicker">Sigazette · NFL</p>
+  <h1>How the top ten moved, Weeks 1 to 14</h1>
+  <p class="sub">Each line is a team in Sigazette's weekly power rankings. Higher on the chart is better. Pin up to three teams to follow them week by week.</p>
+
+  <section class="stats" id="stats" aria-label="Headline numbers"></section>
+
+  <section class="card" aria-label="Power rankings chart">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="Which teams to show">
+        <button type="button" id="v-now" aria-pressed="true">Week 14 top ten</button>
+        <button type="button" id="v-ever" aria-pressed="false">Every team to reach the top ten</button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <ul class="chips" id="chips" aria-label="Pin teams to compare"></ul>
+    <div id="chart"><div id="tip" role="status"></div></div>
+    <p class="note-line">Shaded band: ranks 1 to 10. Click a line, or a team above, to pin it. Only three teams can be pinned; a fourth replaces the oldest.</p>
+    <details>
+      <summary>Show the numbers as a table</summary>
+      <div class="tbl" id="tbl"></div>
+    </details>
+  </section>
+  <p class="foot">Source: the numbered lists in Sigazette's weekly <a href="https://www.sigazette.com/">NFL Power Rankings</a> articles, Weeks 1 to 14. Rankings are Sigazette's opinion, not standings. Week headings in the table link to each article.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var WEEKS=14;
+var IDS=["MptGMu9i12GcHxHDBDD3","ABX3fbmXWOOTsiKgQ8Sq","RI0mFlZhatfCZSWprthR","e0FCaJuDCduGHAHWQWq6","Ln1sJ4MkwgElHX35DwWL","rPZ5dI0Lak0lkXfzP1Fg","n9xNrRymHhj11gW6UdyP","NLRoagGdeGuaPQYFH3D1","nxgI6bIPhEKNgT99aqQr","yAwINaEVHoInAO81NwCt","FlJTHivPQ7cUq3CoALvi","VRb9gHMBSrunUPYWnqoD","aof3wc1qIc7FGWe8zyfo","23AMyXZN7CW9lVV8IzOs"];
+/* key: [full name, nickname, rank in Weeks 1..14] */
+var T={
+sea:["Seattle Seahawks","Seahawks",[1,1,5,4,2,7,2,14,11,9,6,12,10,7]],
+buf:["Buffalo Bills","Bills",[2,2,1,5,4,3,1,1,1,2,2,2,5,2]],
+bal:["Baltimore Ravens","Ravens",[3,13,9,9,8,15,17,19,20,25,27,26,25,28]],
+sf:["San Francisco 49ers","49ers",[4,3,4,1,1,2,3,2,2,1,1,1,1,1]],
+kc:["Kansas City Chiefs","Chiefs",[5,5,3,2,3,1,5,15,12,10,7,5,4,9]],
+lar:["Los Angeles Rams","Rams",[6,6,8,8,5,19,16,13,14,11,8,6,12,14]],
+hou:["Houston Texans","Texans",[7,15,24,26,21,11,21,20,21,22,20,19,18,20]],
+jax:["Jacksonville Jaguars","Jaguars",[8,10,2,3,6,9,9,5,3,3,9,7,8,10]],
+chi:["Chicago Bears","Bears",[9,20,7,6,19,10,7,4,4,6,3,3,2,3]],
+cin:["Cincinnati Bengals","Bengals",[10,4,13,20,13,16,12,10,7,4,10,10,11,8]],
+min:["Minnesota Vikings","Vikings",[16,7,12,7,7,4,4,11,10,5,11,8,6,5]],
+den:["Denver Broncos","Broncos",[15,8,6,10,11,6,6,3,5,7,4,9,7,6]],
+ne:["New England Patriots","Patriots",[14,9,25,15,9,13,14,8,15,19,21,18,14,16]],
+lv:["Las Vegas Raiders","Raiders",[26,18,10,11,22,17,23,18,18,17,23,24,21,22]],
+det:["Detroit Lions","Lions",[13,14,11,19,10,8,8,6,8,8,5,4,3,4]],
+gb:["Green Bay Packers","Packers",[20,22,27,24,18,5,15,9,6,12,12,16,15,13]],
+pit:["Pittsburgh Steelers","Steelers",[17,23,14,21,14,18,10,7,9,14,16,11,9,12]]
+};
+var state={view:"now",pinned:["sf","buf","chi"],hover:null,hoverWeek:0};
+var SC=["var(--s1)","var(--s2)","var(--s3)"];
+var $=function(s){return document.querySelector(s)};
+var ranks=function(k){return T[k][2]};
+var final=function(k){return ranks(k)[WEEKS-1]};
+function keys(){
+  var all=Object.keys(T);
+  if(state.view==="now") all=all.filter(function(k){return final(k)<=10});
+  return all.sort(function(a,b){return final(a)-final(b)});
+}
+function sgn(n){return (n>0?"+":n<0?"−":"")+Math.abs(n)}
+
+/* ---- headline numbers, computed from the table above ---- */
+function renderStats(){
+  var best=null,k,t;
+  Object.keys(T).forEach(function(k){var n=ranks(k).filter(function(r){return r===1}).length;if(!best||n>best.n)best={k:k,n:n}});
+  var r=ranks(best.k),streak=0;
+  for(var i=WEEKS-1;i>=0&&r[i]===1;i--)streak++;
+  var ups=[],downs=[];
+  Object.keys(T).forEach(function(k){
+    var a=ranks(k);
+    for(var i=1;i<WEEKS;i++){
+      var m={k:k,d:a[i-1]-a[i],from:a[i-1],to:a[i],w:i+1};
+      if(!ups.length||m.d>ups[0].d)ups=[m];else if(m.d===ups[0].d)ups.push(m);
+      if(!downs.length||m.d<downs[0].d)downs=[m];else if(m.d===downs[0].d)downs.push(m);
+    }
+  });
+  function moveNote(list){
+    var s=list.map(function(m){return (list.length>1?T[m.k][1]+": ":"")+"No. "+m.from+" to No. "+m.to+", Week "+(m.w-1)+" to "+m.w}).join("; ");
+    return (list.length>1?"Tied. ":"")+s+".";
+  }
+  function moveName(list){return list.map(function(m){return T[m.k][1]}).join(" and ")}
+  $("#stats").innerHTML=
+   tile("Most weeks at No. 1",T[best.k][1]+" · "+best.n+" weeks","Held the top spot in each of the last "+streak+" weeks.")+
+   tile("Biggest one-week jump",moveName(ups)+" "+sgn(ups[0].d),moveNote(ups))+
+   tile("Biggest one-week drop",moveName(downs)+" "+sgn(downs[0].d),moveNote(downs));
+  function tile(l,v,n){return '<div class="tile"><div class="lab">'+l+'</div><div class="val">'+v+'</div><div class="note">'+n+'</div></div>'}
+}
+
+/* ---- chips ---- */
+function renderChips(){
+  var h=keys().map(function(k){
+    var i=state.pinned.indexOf(k),on=i>-1;
+    var sw=on?' style="background:'+SC[i]+'"':"";
+    return '<li><button type="button" class="chip" data-k="'+k+'" aria-pressed="'+on+'" title="'+T[k][0]+'"><span class="sw"'+sw+'></span>'+T[k][1]+' <span class="rk">#'+final(k)+'</span></button></li>';
+  }).join("");
+  if(state.pinned.length)h+='<li><button type="button" class="clear" id="clear">Clear pins</button></li>';
+  $("#chips").innerHTML=h;
+  $("#hint").textContent=state.view==="now"?"10 teams, ordered by Week 14 rank":"17 teams, ordered by Week 14 rank";
+}
+function togglePin(k){
+  var i=state.pinned.indexOf(k);
+  if(i>-1)state.pinned.splice(i,1);
+  else{state.pinned.push(k);if(state.pinned.length>3)state.pinned.shift()}
+  renderChips();draw();
+}
+
+/* ---- chart ---- */
+var geo=null;
+function draw(){
+  var box=$("#chart"),W=Math.max(300,box.clientWidth);
+  var narrow=W<600,ks=keys();
+  var maxRank=state.view==="now"?20:28,rowH=narrow?22:26;
+  var m={top:24,bottom:34,left:narrow?30:108,right:narrow?74:92};
+  var pw=W-m.left-m.right,H=m.top+(maxRank-1)*rowH+m.bottom;
+  var X=function(i){return m.left+pw*i/(WEEKS-1)},Y=function(r){return m.top+(r-1)*rowH};
+  geo={W:W,H:H,m:m,pw:pw,X:X,Y:Y,ks:ks,rowH:rowH};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Line chart of power ranking by week for '+ks.length+' teams. A table of the same numbers follows the chart.">';
+  s+='<rect x="0" y="'+(Y(1)-rowH/2)+'" width="'+(W-m.right+8)+'" height="'+(rowH*10)+'" fill="var(--band)" rx="4"/>';
+  [1,5,10,15,20,25].filter(function(r){return r<=maxRank}).forEach(function(r){
+    s+='<line x1="'+X(0)+'" x2="'+X(WEEKS-1)+'" y1="'+Y(r)+'" y2="'+Y(r)+'" stroke="var(--grid)" stroke-width="1"/>';
+    s+='<text x="'+(narrow?20:28)+'" y="'+(Y(r)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+r+'</text>';
+  });
+  for(var i=0;i<WEEKS;i++){
+    if(narrow&&i%2)continue;
+    s+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+(narrow?(i+1):"Wk "+(i+1))+'</text>';
+  }
+  s+='<line x1="'+X(0)+'" x2="'+X(WEEKS-1)+'" y1="'+(Y(maxRank)+rowH/2)+'" y2="'+(Y(maxRank)+rowH/2)+'" stroke="var(--axis)"/>';
+  if(state.hover){
+    s+='<line x1="'+X(state.hoverWeek)+'" x2="'+X(state.hoverWeek)+'" y1="'+(Y(1)-6)+'" y2="'+(Y(maxRank)+6)+'" stroke="var(--axis)" stroke-dasharray="3 3"/>';
+  }
+  var order=ks.filter(function(k){return state.pinned.indexOf(k)<0&&k!==state.hover})
+    .concat(state.pinned.filter(function(k){return ks.indexOf(k)>-1&&k!==state.hover}))
+    .concat(state.hover&&ks.indexOf(state.hover)>-1?[state.hover]:[]);
+  var labels="";
+  order.forEach(function(k){
+    var a=ranks(k),pi=state.pinned.indexOf(k),pinned=pi>-1,hov=k===state.hover;
+    var col=pinned?SC[pi]:hov?"var(--ink)":"var(--quiet)";
+    var sw=(pinned||hov)?3:1.75,r=(pinned||hov)?4.5:2.5;
+    var op=(!pinned&&!hov&&(state.hover||state.pinned.length))?0.55:1;
+    var pts=a.map(function(v,i){return X(i)+","+Y(v)}).join(" ");
+    s+='<g opacity="'+op+'"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    a.forEach(function(v,i){s+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+r+'" fill="'+col+'" stroke="var(--surface)" stroke-width="2"/>'});
+    s+='</g>';
+    var strong=(pinned||hov);
+    var tw=strong?700:400;
+    labels+='<text x="'+(X(WEEKS-1)+11)+'" y="'+(Y(a[WEEKS-1])+4)+'" font-size="'+(narrow?11.5:12.5)+'" font-weight="'+tw+'" fill="'+(strong?"var(--ink)":"var(--muted)")+'">'+T[k][1]+'</text>';
+    if(!narrow)labels+='<text x="'+(X(0)-11)+'" y="'+(Y(a[0])+4)+'" text-anchor="end" font-size="12.5" font-weight="'+tw+'" fill="'+(strong?"var(--ink)":"var(--muted)")+'">'+T[k][1]+'</text>';
+    if(pinned&&(!narrow||state.pinned.length<=2)){
+      a.forEach(function(v,i){labels+='<text x="'+X(i)+'" y="'+(Y(v)-9)+'" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)" stroke="var(--surface)" stroke-width="3" paint-order="stroke">'+v+'</text>'});
+    }
+  });
+  s+=labels;
+  if(state.hover){var hv=ranks(state.hover)[state.hoverWeek];s+='<circle cx="'+X(state.hoverWeek)+'" cy="'+Y(hv)+'" r="7" fill="none" stroke="var(--ink)" stroke-width="2"/>'}
+  s+='</svg>';
+  var tip=$("#tip");
+  box.innerHTML=s;box.appendChild(tip);
+  if(!state.hover)tip.style.display="none";
+}
+function hit(e){
+  if(!geo)return null;
+  var svg=$("#chart svg");if(!svg)return null;
+  var b=svg.getBoundingClientRect(),sc=geo.W/b.width;
+  var x=(e.clientX-b.left)*sc,y=(e.clientY-b.top)*sc;
+  var step=geo.pw/(WEEKS-1);
+  var wi=Math.round((x-geo.m.left)/step);
+  if(wi<0||wi>WEEKS-1||x>geo.m.left+geo.pw+16)return null;
+  var best=null,bd=1e9;
+  geo.ks.forEach(function(k){
+    var d=Math.abs(y-geo.Y(ranks(k)[wi]));
+    if(d<bd){bd=d;best=k}
+  });
+  return bd<=geo.rowH*0.55?{k:best,w:wi,px:e.clientX-$("#chart").getBoundingClientRect().left,py:e.clientY-$("#chart").getBoundingClientRect().top}:null;
+}
+function showTip(h){
+  var tip=$("#tip"),a=ranks(h.k),w=h.w,t="<b>"+T[h.k][0]+"</b>Week "+(w+1)+": No. "+a[w];
+  if(w>0){var d=a[w-1]-a[w];t+="<br>"+(d>0?"Up "+d:d<0?"Down "+(-d):"No change")+" from Week "+w+" (No. "+a[w-1]+")"}
+  tip.innerHTML=t;tip.style.display="block";
+  var bw=$("#chart").clientWidth,tw=tip.offsetWidth,th=tip.offsetHeight;
+  var left=Math.min(h.px+14,bw-tw-4),top=h.py+16;
+  if(top+th>geo.H)top=h.py-th-12;
+  tip.style.left=Math.max(4,left)+"px";tip.style.top=Math.max(4,top)+"px";
+}
+function onMove(e){
+  var h=hit(e);
+  if(!h){if(state.hover){state.hover=null;draw()}return}
+  var changed=state.hover!==h.k||state.hoverWeek!==h.w;
+  state.hover=h.k;state.hoverWeek=h.w;
+  if(changed)draw();
+  showTip(h);
+}
+function onLeave(){if(state.hover){state.hover=null;draw()}}
+var lastType="mouse";
+function onClick(e){
+  var h=hit(e);if(!h)return;
+  /* on a touch screen the first tap shows the tooltip, a second tap on the same team pins it */
+  if(lastType==="touch"&&state.hover!==h.k){state.hover=h.k;state.hoverWeek=h.w;draw();showTip(h);return}
+  togglePin(h.k);
+}
+
+/* ---- table ---- */
+function renderTable(){
+  var h='<table><thead><tr><th scope="col">Team</th>';
+  for(var i=0;i<WEEKS;i++)h+='<th scope="col"><a href="https://www.sigazette.com/article/'+IDS[i]+'">W'+(i+1)+'</a></th>';
+  h+='<th scope="col">Wk 1→14</th></tr></thead><tbody>';
+  keys().forEach(function(k){
+    var a=ranks(k);
+    h+='<tr><th scope="row" style="text-align:left;color:var(--ink)">'+T[k][0]+'</th>';
+    a.forEach(function(v){h+='<td class="'+(v<=10?"t10":"")+'">'+v+'</td>'});
+    var d=a[0]-a[WEEKS-1];
+    h+='<td class="chg">'+(d>0?"Up "+d:d<0?"Down "+(-d):"Even")+'</td></tr>';
+  });
+  $("#tbl").innerHTML=h+'</tbody></table>';
+}
+
+/* ---- wiring ---- */
+function setView(v){
+  state.view=v;
+  $("#v-now").setAttribute("aria-pressed",v==="now");
+  $("#v-ever").setAttribute("aria-pressed",v==="ever");
+  renderChips();renderTable();draw();
+}
+$("#v-now").addEventListener("click",function(){setView("now")});
+$("#v-ever").addEventListener("click",function(){setView("ever")});
+$("#chips").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.id==="clear"){state.pinned=[];renderChips();draw();return}
+  togglePin(b.dataset.k);
+});
+var chart=$("#chart");
+chart.addEventListener("pointerdown",function(e){lastType=e.pointerType||"mouse"});
+chart.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;onMove(e)});
+chart.addEventListener("pointerleave",function(e){if(e.pointerType!=="touch")onLeave()});
+chart.addEventListener("click",onClick);
+chart.style.cursor="default";
+if(window.ResizeObserver){var last=0;new ResizeObserver(function(){var w=chart.clientWidth;if(w!==last){last=w;draw()}}).observe(chart)}
+renderStats();renderChips();renderTable();draw();
+})();
+</script>
+</body>
+</html>
