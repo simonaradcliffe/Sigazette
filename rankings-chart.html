@@ -77,7 +77,17 @@ td.chg{font-weight:600}
 th a{color:inherit}
 .foot{margin:14px 2px 0;color:var(--muted);font-size:13.5px}
 .foot a{color:var(--accent)}
+.embed body{background:transparent}.embed .wrap{padding:0 0 4px;max-width:none}.embed .kicker,.embed h1,.embed .sub,.embed .foot{display:none}
 </style>
+<script>
+(function(){
+  if(!/[?&]embed=1/.test(location.search))return;
+  var d=document.documentElement;d.classList.add('embed');d.setAttribute('data-theme','light');
+  var b=document.createElement('base');b.target='_top';document.head.appendChild(b);
+  function post(){var h=Math.ceil(document.body.getBoundingClientRect().height);parent.postMessage({sigEmbedHeight:h},location.origin)}
+  addEventListener('load',function(){post();if(window.ResizeObserver)new ResizeObserver(post).observe(document.body)});
+})();
+</script>
 </head>
 <body>
 <main class="wrap">

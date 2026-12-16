@@ -439,7 +439,10 @@ function setCanonical(u){const l=document.querySelector('link[rel="canonical"]')
 const modClick=e=>e&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0);
 window.navTo=(e,where)=>{if(modClick(e))return true;if(e)e.preventDefault();if(where==='about')window.showAbout();else window.showHome();return false;};
 window.navArticle=(e,id)=>{if(modClick(e))return true;if(e){e.preventDefault();e.stopPropagation();}window.showArticle(id);window.scrollTo(0,0);return false;};
-function readingTime(body){const words=body.trim().split(/\s+/).length;const mins=Math.max(1,Math.round(words/200));return `${mins} min read`;}
+const EMBEDS={replay:{src:'/rankings-replay?embed=1',h:900,title:'Animated power rankings replay'},chart:{src:'/rankings-chart?embed=1',h:760,title:'Power rankings movement chart'}};
+const stripEmbeds=s=>(s||'').replace(/\[\[(replay|chart)\]\]/gi,'');
+window.addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||typeof e.data.sigEmbedHeight!=='number')return;document.querySelectorAll('iframe.embed-frame').forEach(f=>{if(f.contentWindow===e.source)f.style.height=Math.min(2400,Math.max(200,e.data.sigEmbedHeight))+'px';});});
+function readingTime(body){body=stripEmbeds(body);const words=body.trim().split(/\s+/).length;const mins=Math.max(1,Math.round(words/200));return `${mins} min read`;}
 
 /* VIEWS */
 const VIEWS=['home-view','article-view','admin-panel','search-view','about-view'];
@@ -586,7 +589,7 @@ function thumbHTML(a){
   if(a.img)return `<div class="post-thumb"><img src="${ia(a.img,640)}" data-orig="${esc(a.img)}" width="640" height="427" alt="${esc(a.title)}" loading="lazy" decoding="async" onerror="imgFail(this)"/></div>`;
   return `<div class="post-thumb">${tileHTML()}</div>`;
 }
-function excerptOf(a,n){const t=(a.excerpt||a.body||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;}
+function excerptOf(a,n){const t=(a.excerpt||stripEmbeds(a.body)||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t;}
 function metaHTML(a){return `<span class="by">${a.author}</span><span>${fmtDate(a.date)}</span><span class="reading-time">${readingTime(a.body)}</span>`;}
 function postCardHTML(a){
   return `<article class="post-card">
@@ -627,7 +630,7 @@ function renderArticle(id){
   const a=articles.find(x=>x.id===id);
   if(!a){window.showHome();return;}
   document.title=a.title+' — Sigazette';
-  const desc=a.excerpt||a.body.slice(0,160).replace(/\n/g,' ');
+  const desc=a.excerpt||stripEmbeds(a.body).trim().slice(0,160).replace(/\n/g,' ');
   document.querySelector('meta[name="description"]').content=desc;
   document.querySelector('meta[property="og:title"]').content=a.title+' — Sigazette';
   document.querySelector('meta[property="og:description"]').content=desc;
@@ -658,7 +661,9 @@ function renderArticle(id){
   const inlines=a.inlinePhotos||[];
   let html='';
   paras.forEach((p,i)=>{
-    html+=`<p>${linkify(p.trim())}</p>`;
+    const em=/^\[\[(replay|chart)\]\]$/i.exec(p.trim());
+    if(em){const E=EMBEDS[em[1].toLowerCase()];html+=`<iframe class="embed-frame" src="${E.src}" title="${E.title}" loading="lazy" style="width:100%;height:${E.h}px;border:0;display:block;margin:0 0 1.5rem;"></iframe>`;}
+    else if(p.trim())html+=`<p>${linkify(p.trim())}</p>`;
     inlines.filter(ph=>ph.position===`after-para-${i}`).forEach(ph=>{
       html+=`<img class="inline-img" src="${ia(ph.img,1000)}" data-orig="${esc(ph.img)}" alt="${esc(ph.caption||a.title)}" loading="lazy" decoding="async" onerror="imgFail(this)"/>`;
       if(ph.caption)html+=`<p class="inline-caption">${ph.caption}</p>`;

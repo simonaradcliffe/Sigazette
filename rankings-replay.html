@@ -46,7 +46,17 @@ th{font-weight:600;color:var(--muted)}
 td:first-child,th:first-child{position:sticky;left:0;background:var(--bg);font-weight:700}
 .foot{width:min(100%,420px);margin:0;color:var(--muted);font-size:13px}
 .foot a{color:var(--accent)}
+.embed body{background:transparent}.embed .wrap{padding:0 0 4px}.embed .head,.embed .foot{display:none}.embed .stage{width:min(100%,420px)}
 </style>
+<script>
+(function(){
+  if(!/[?&]embed=1/.test(location.search))return;
+  var d=document.documentElement;d.classList.add('embed');d.setAttribute('data-theme','light');
+  var b=document.createElement('base');b.target='_top';document.head.appendChild(b);
+  function post(){var h=Math.ceil(document.body.getBoundingClientRect().height);parent.postMessage({sigEmbedHeight:h},location.origin)}
+  addEventListener('load',function(){post();if(window.ResizeObserver)new ResizeObserver(post).observe(document.body)});
+})();
+</script>
 </head>
 <body>
 <main class="wrap">
@@ -136,6 +146,7 @@ function frame(){
   s+='<g clip-path="url(#hclip)">';
   for(w=Math.max(0,fw-4);w<=Math.min(WEEKS-1,fw+1);w++){
     var cx=X(w),future=w>t+1e-9;
+    if(cx<LEFT+26)continue;
     s+='<text x="'+cx+'" y="166" text-anchor="middle" font-size="12" font-weight="700" letter-spacing="1" fill="#e8c36a" fill-opacity="'+(future?.45:1)+'" font-family="Source Sans 3,sans-serif">WEEK '+(w+1)+'</text>';
   }
   s+='</g><g clip-path="url(#clip)">';
