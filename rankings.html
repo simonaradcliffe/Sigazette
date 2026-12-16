@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NFL Power Rankings Tracker — Sigazette</title>
+<meta name="description" content="Follow every team in Sigazette's weekly NFL power rankings: an animated season replay and an interactive chart of how the top ten moved from Week 1 to Week 14."/>
+<link rel="canonical" href="https://www.sigazette.com/rankings"/>
+<meta name="robots" content="index,follow,max-image-preview:large"/>
+<link rel="icon" href="/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Sigazette"/>
+<meta property="og:title" content="NFL Power Rankings Tracker — Sigazette"/>
+<meta property="og:description" content="An animated season replay and an interactive chart of Sigazette's weekly NFL power rankings, Weeks 1 to 14."/>
+<meta property="og:url" content="https://www.sigazette.com/rankings"/>
+<meta property="og:image" content="https://www.sigazette.com/og-image.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:site" content="@theSigazetteMag"/>
+<meta name="twitter:title" content="NFL Power Rankings Tracker — Sigazette"/>
+<meta name="twitter:description" content="An animated season replay and an interactive chart of Sigazette's weekly NFL power rankings, Weeks 1 to 14."/>
+<meta name="twitter:image" content="https://www.sigazette.com/og-image.jpg"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QRGD2EPR7Y"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QRGD2EPR7Y');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --display:'Playfair Display',Georgia,serif;
+  --ui:'Source Sans 3','Helvetica Neue',Arial,sans-serif;
+  --text:'Newsreader',Georgia,'Times New Roman',serif;
+  --ink:#111;--muted:#666;--border:#e0ddd8;--bg:#f9f8f5;--white:#fff;--accent:#1a3c2e;
+}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+/* NAV (same as the main site) */
+nav{background:rgba(255,255,255,.97);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;backdrop-filter:saturate(1.4) blur(8px);}
+.nav-top{max-width:1120px;margin:0 auto;padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;height:60px;gap:1rem;}
+.nav-logo{font-family:var(--display);font-size:1.65rem;font-weight:700;letter-spacing:-.02em;color:var(--ink);flex-shrink:0;line-height:1;}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:1.5rem;list-style:none;}
+.nav-links a{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;transition:color .15s;padding:6px 0;border-bottom:2px solid transparent;}
+.nav-links a:hover{color:var(--ink);}
+.nav-links a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);}
+
+/* PAGE */
+.page{max-width:1120px;margin:0 auto;padding:2.5rem 1.25rem 1rem;}
+.kicker{display:flex;align-items:center;gap:.5rem;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem;}
+.kicker::before{content:'';display:inline-block;width:18px;height:2px;background:var(--accent);border-radius:2px;}
+h1{font-family:var(--display);font-size:clamp(2rem,4.4vw,3rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin-bottom:1rem;}
+.intro{font-family:var(--text);font-size:1.25rem;line-height:1.6;color:#1b1f22;max-width:46rem;}
+.intro a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:2.5rem;margin-top:2.25rem;align-items:start;}
+.section-label{font-family:var(--display);font-size:1.6rem;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin-bottom:.4rem;}
+.section-sub{font-size:15px;color:var(--muted);margin-bottom:1rem;}
+iframe{display:block;width:100%;border:0;}
+.note{margin-top:2rem;font-size:14px;color:var(--muted);max-width:46rem;}
+.note a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+
+/* FOOTER (same as the main site) */
+footer{background:var(--accent);color:#fff;margin-top:4rem;padding:3rem 0 2rem;}
+.footer-inner{max-width:1120px;margin:0 auto;padding:0 1.25rem;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;}
+.footer-logo{font-family:var(--display);font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1;}
+.footer-logo span{color:#8fcfae;}
+.footer-tag{font-family:var(--text);font-size:1.05rem;color:rgba(255,255,255,.78);margin-top:.6rem;}
+.footer-links{display:flex;gap:1.75rem;list-style:none;flex-wrap:wrap;align-items:center;}
+.footer-links a{font-size:14px;font-weight:500;color:rgba(255,255,255,.85);}
+.footer-links a:hover{color:#fff;}
+.footer-copy{max-width:1120px;margin:2rem auto 0;padding:1.25rem 1.25rem 0;font-size:13px;color:rgba(255,255,255,.6);}
+
+@media(max-width:980px){.grid{grid-template-columns:1fr;gap:2.5rem;}.col-replay{max-width:420px;margin:0 auto;width:100%;}}
+@media(max-width:720px){.nav-top{height:56px;}.nav-links{gap:.9rem;}.nav-links a{font-size:14px;}.page{padding:1.75rem 1rem .5rem;}.intro{font-size:1.15rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-top">
+    <a class="nav-logo" href="/">Siga<span>zette</span></a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/rankings" aria-current="page">Rankings</a></li>
+      <li><a href="/about">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page">
+  <p class="kicker">NFL · Power Rankings</p>
+  <h1>Power rankings tracker</h1>
+  <p class="intro">Every week's top ten from Sigazette's NFL power rankings, in one place. Watch the season play out week by week, or pin a few teams on the chart and follow their path. New weeks are added with each rankings article, and the week headings in the chart's table link to each one.</p>
+
+  <div class="grid">
+    <section class="col-replay" aria-labelledby="h-replay">
+      <h2 class="section-label" id="h-replay">Season replay</h2>
+      <p class="section-sub">Press Replay to run Weeks 1 to 14.</p>
+      <iframe class="embed-frame" id="f-replay" src="/rankings-replay?embed=1" title="Animated power rankings replay" loading="lazy" style="height:900px"></iframe>
+    </section>
+    <section class="col-chart" aria-labelledby="h-chart">
+      <h2 class="section-label" id="h-chart">How the top ten moved</h2>
+      <p class="section-sub">Pin up to three teams to compare them week by week.</p>
+      <iframe class="embed-frame" id="f-chart" src="/rankings-chart?embed=1" title="Power rankings movement chart" loading="lazy" style="height:1000px"></iframe>
+    </section>
+  </div>
+
+  <p class="note">Rankings are Sigazette's opinion, not standings. Read the latest ranking on the <a href="/">home page</a>.</p>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Siga<span>zette</span></div>
+      <p class="footer-tag">Independent sports and culture opinion.</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/rankings">Rankings</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="https://x.com/theSigazetteMag" target="_blank" rel="noopener">X</a></li>
+    </ul>
+  </div>
+  <p class="footer-copy">© 2026 Sigazette</p>
+</footer>
+
+<script>
+window.addEventListener('message',function(e){
+  if(e.origin!==location.origin||!e.data||typeof e.data.sigEmbedHeight!=='number')return;
+  document.querySelectorAll('iframe.embed-frame').forEach(function(f){
+    if(f.contentWindow===e.source)f.style.height=Math.min(2400,Math.max(200,e.data.sigEmbedHeight))+'px';
+  });
+});
+</script>
+</body>
+</html>
