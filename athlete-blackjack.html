@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Athlete Blackjack — Sigazette</title>
+<meta name="description" content="Blackjack played with athletes. The cards are players, the values are jersey numbers, and the numbers are hidden: you have to know them. Free, no sign-up."/>
+<link rel="canonical" href="https://www.sigazette.com/athlete-blackjack"/>
+<meta name="robots" content="index,follow,max-image-preview:large"/>
+<link rel="icon" href="/favicon.ico" sizes="48x48"/>
+<link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="Sigazette"/>
+<meta property="og:title" content="Athlete Blackjack — Sigazette"/>
+<meta property="og:description" content="Blackjack where the cards are athletes and the values are jersey numbers, hidden until the reveal. How well do you know your numbers?"/>
+<meta property="og:url" content="https://www.sigazette.com/athlete-blackjack"/>
+<meta property="og:image" content="https://www.sigazette.com/og-image.jpg"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:site" content="@theSigazetteMag"/>
+<meta name="twitter:title" content="Athlete Blackjack — Sigazette"/>
+<meta name="twitter:description" content="Blackjack where the cards are athletes and the values are jersey numbers, hidden until the reveal."/>
+<meta name="twitter:image" content="https://www.sigazette.com/og-image.jpg"/>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QRGD2EPR7Y"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-QRGD2EPR7Y');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --display:'Playfair Display',Georgia,serif;
+  --ui:'Source Sans 3','Helvetica Neue',Arial,sans-serif;
+  --text:'Newsreader',Georgia,'Times New Roman',serif;
+  --ink:#111;--muted:#666;--border:#e0ddd8;--bg:#f9f8f5;--white:#fff;--accent:#1a3c2e;
+  --gold:#e8c15a;
+}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased;}
+a{color:inherit;text-decoration:none;}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}
+
+/* NAV (same as the main site) */
+nav{background:rgba(255,255,255,.97);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;backdrop-filter:saturate(1.4) blur(8px);}
+.nav-top{max-width:1120px;margin:0 auto;padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;height:60px;gap:1rem;}
+.nav-logo{font-family:var(--display);font-size:1.65rem;font-weight:700;letter-spacing:-.02em;color:var(--ink);flex-shrink:0;line-height:1;}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:1.5rem;list-style:none;}
+.nav-links a{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;transition:color .15s;padding:6px 0;border-bottom:2px solid transparent;}
+.nav-links a:hover{color:var(--ink);}
+.nav-links a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);}
+
+/* PAGE */
+.page{max-width:900px;margin:0 auto;padding:2.5rem 1.25rem 1rem;}
+.kicker{display:flex;align-items:center;gap:.5rem;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem;}
+.kicker::before{content:'';display:inline-block;width:18px;height:2px;background:var(--accent);border-radius:2px;}
+h1{font-family:var(--display);font-size:clamp(2rem,4.4vw,3rem);font-weight:700;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin-bottom:1rem;}
+.intro{font-family:var(--text);font-size:1.25rem;line-height:1.6;color:#1b1f22;max-width:44rem;}
+.section-label{font-family:var(--display);font-size:1.6rem;font-weight:700;letter-spacing:-.01em;line-height:1.1;margin:3rem 0 1rem;}
+
+/* HOW TO PLAY */
+.how{font-family:var(--text);font-size:1.15rem;line-height:1.6;color:#1b1f22;max-width:44rem;padding-left:1.3rem;}
+.how li{margin-bottom:.55rem;}
+.how b{font-family:var(--ui);font-weight:700;}
+details.scoring{max-width:44rem;margin-top:1rem;border-top:1px solid var(--border);padding-top:.8rem;font-size:15px;color:#333;}
+details.scoring summary{cursor:pointer;font-weight:600;}
+details.scoring p{margin-top:.6rem;line-height:1.55;}
+
+/* THE TABLE */
+.table-wrap{
+  margin-top:2rem;border-radius:16px;padding:18px 14px 26px;color:#f5f0e1;
+  background:radial-gradient(ellipse at center,#14532d 0%,#0b3d20 55%,#062b15 100%);
+  box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:var(--ui);
+}
+.scorebar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 6px;font-size:14px;}
+.pill{background:rgba(0,0,0,.35);border:1px solid rgba(245,240,225,.35);border-radius:999px;padding:5px 13px;}
+.pill b{color:var(--gold);}
+.pill.score{border-color:rgba(232,193,90,.8);background:rgba(0,0,0,.5);font-size:16px;}
+.pill.score b{font-size:20px;}
+.hand-score{text-align:center;font-size:15px;min-height:22px;margin-top:2px;}
+.hand-score b{color:var(--gold);}
+.zone-label{text-transform:uppercase;letter-spacing:3px;font-size:12px;color:#a9cbb0;text-align:center;margin:16px 0 8px;}
+.hand{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:168px;}
+.card{
+  width:148px;min-height:168px;background:#fdfaf2;color:#1a1a1a;border-radius:12px;padding:12px 10px;text-align:center;
+  box-shadow:0 6px 16px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;position:relative;
+  animation:deal .35s ease both;
+}
+@keyframes deal{from{transform:translateY(-18px) rotate(-2deg);opacity:0;}to{transform:none;opacity:1;}}
+.card.hole{background:repeating-linear-gradient(45deg,#7a1f1f 0 10px,#5d1616 10px 20px);color:#f5f0e1;justify-content:center;}
+.card.hole .q{font-size:54px;color:var(--gold);}
+.card.hole .team{color:var(--gold);}
+.sport{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7a1f1f;border:1px solid #7a1f1f;border-radius:999px;padding:2px 8px;margin-bottom:8px;}
+.name{font-family:var(--display);font-size:17px;font-weight:700;line-height:1.15;}
+.team{font-family:var(--text);font-size:13.5px;font-style:italic;color:#555;margin-top:3px;}
+.jersey{margin-top:auto;font-weight:800;font-size:40px;line-height:1;color:#14532d;}
+.jersey.hidden-num{color:#bbb;}
+.jersey .wild-tag{display:block;font-size:10px;letter-spacing:2px;color:#b8860b;margin-top:2px;}
+.guess-row{margin-top:10px;width:100%;}
+.guess-row label{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#777;margin-bottom:4px;}
+.guess-row input{width:74px;font-size:22px;font-weight:700;text-align:center;padding:5px 2px;border:2px solid #14532d;border-radius:8px;background:#fff;color:#1a1a1a;font-family:var(--ui);}
+.guess-row input:disabled{background:#eee;border-color:#ccc;color:#666;}
+.guess-verdict{font-size:12px;margin-top:6px;min-height:15px;line-height:1.3;}
+.exact{color:#14532d;font-weight:700;}
+.miss{color:#a33;}
+.calc{text-align:center;margin:14px auto 4px;max-width:560px;background:rgba(0,0,0,.35);border:1px solid rgba(232,193,90,.5);border-radius:12px;padding:12px 16px;font-size:17px;line-height:1.5;}
+.calc .big{font-size:26px;font-weight:700;color:var(--gold);}
+.calc .sub{font-size:13px;color:#cfe3d2;font-style:italic;}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0 6px;}
+.table-wrap button{font-family:var(--ui);font-size:17px;font-weight:700;border:none;border-radius:999px;padding:14px 30px;min-height:48px;cursor:pointer;background:var(--gold);color:#1a1a1a;box-shadow:0 4px 10px rgba(0,0,0,.4);transition:transform .08s ease,opacity .15s ease;}
+.table-wrap button:hover:not(:disabled){transform:translateY(-1px);}
+.table-wrap button:disabled{opacity:.35;cursor:default;}
+.table-wrap button.secondary{background:#f5f0e1;}
+.table-wrap button.chip{width:64px;height:64px;min-height:0;border-radius:50%;padding:0;font-size:17px;border:5px dashed #fdfaf2;color:#fff;}
+.table-wrap button.chip.b10{background:#2563eb;}.table-wrap button.chip.b25{background:#16a34a;}.table-wrap button.chip.b50{background:#1a1a1a;}
+.table-wrap button.chip.selected{outline:3px solid var(--gold);outline-offset:3px;}
+.message{text-align:center;font-size:clamp(17px,4.5vw,22px);font-weight:700;margin:12px auto 2px;max-width:640px;min-height:30px;line-height:1.35;}
+.knowledge{text-align:center;font-style:italic;color:var(--gold);font-size:16px;min-height:22px;}
+.summary-panel{display:none;max-width:560px;margin:14px auto 0;text-align:center;background:rgba(0,0,0,.4);border:1px solid rgba(232,193,90,.6);border-radius:12px;padding:14px 16px;}
+.summary-panel textarea{width:100%;min-height:128px;resize:vertical;border-radius:8px;border:1px solid rgba(245,240,225,.4);background:#fdfaf2;color:#1a1a1a;font-family:var(--ui);font-size:15px;line-height:1.5;padding:10px;}
+.summary-panel .controls{margin:10px 0 0;}
+.summary-panel button{font-size:14px;padding:9px 18px;min-height:0;}
+.copy-status{font-size:13px;color:#cfe3d2;min-height:18px;margin-top:8px;}
+.fine{max-width:44rem;margin-top:1.25rem;font-size:13.5px;color:var(--muted);}
+
+/* FOOTER (same as the main site) */
+footer{background:var(--accent);color:#fff;margin-top:4rem;padding:3rem 0 2rem;}
+.footer-inner{max-width:1120px;margin:0 auto;padding:0 1.25rem;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;flex-wrap:wrap;}
+.footer-logo{font-family:var(--display);font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1;}
+.footer-logo span{color:#8fcfae;}
+.footer-tag{font-family:var(--text);font-size:1.05rem;color:rgba(255,255,255,.78);margin-top:.6rem;}
+.footer-links{display:flex;gap:1.75rem;list-style:none;flex-wrap:wrap;align-items:center;}
+.footer-links a{font-size:14px;font-weight:500;color:rgba(255,255,255,.85);}
+.footer-links a:hover{color:#fff;}
+.footer-copy{max-width:1120px;margin:2rem auto 0;padding:1.25rem 1.25rem 0;font-size:13px;color:rgba(255,255,255,.6);}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+@media(max-width:720px){
+  .nav-top{height:56px;}
+  .nav-links{gap:.9rem;}.nav-links a{font-size:13px;}
+  .hide-sm{display:none;}
+  .page{padding:1.75rem 1rem .5rem;}
+  .intro{font-size:1.15rem;}
+  .table-wrap{padding:14px 8px 22px;border-radius:12px;}
+  .card{width:44vw;max-width:158px;min-height:160px;}
+  .name{font-size:16px;}
+}
+@media(max-width:720px){.nav-top{padding:0 .9rem;}.nav-links{gap:.7rem!important;}.nav-links a{font-size:12px!important;letter-spacing:.04em;}}
+@media(max-width:420px){.nav-logo{font-size:1.3rem;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-top">
+    <a class="nav-logo" href="/">Siga<span>zette</span></a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/rankings">Rankings</a></li>
+      <li><a href="/athlete-blackjack" aria-current="page"><span class="hide-sm">Athlete </span>Blackjack</a></li>
+      <li><a href="/about">About</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="page">
+  <p class="kicker">A Sigazette game</p>
+  <h1>Athlete Blackjack</h1>
+  <p class="intro">The cards are athletes and the values are their jersey numbers. The numbers stay hidden, so every hit or stand comes down to one question: do you actually know them?</p>
+
+  <h2 class="section-label">How to play</h2>
+  <ol class="how">
+    <li><b>Get closest to 198</b> without going over. Two athletes can never bust you on the deal (99 + 99 = 198).</li>
+    <li><b>The numbers are hidden.</b> You see each athlete's name, team and sport, but not the jersey number.</li>
+    <li><b>Type your guess</b> under each athlete. The calculator adds up what you typed and shows your total. It never corrects you.</li>
+    <li><b>Numbers 80 to 99 are wild.</b> They count as the full number or just the last digit (87 is 87 or 7), whichever keeps you alive. A guess of 80 or more shows both totals.</li>
+    <li><b>Hit</b> for another athlete or <b>stand</b> to lock your hand. Then the real numbers flip one by one. If the true total is over 198, you bust, even if your guesses said you were safe.</li>
+    <li><b>The dealer</b> plays out and stands on 160. Two athletes totalling 190 to 198 is a <b>blackjack</b> and pays 3:2.</li>
+  </ol>
+  <details class="scoring">
+    <summary>Scoring</summary>
+    <p>Each guess earns <b>100 points</b> if exact, minus 10 for every number you are off (off by 10 or more earns 0). That includes the dealer's face-up athlete if you guess it, and guess points are paid even if you lose the hand. Hand points: <b>win 200, blackjack 300, push 50</b>. Chips (start at 500, bets of 10, 25 or 50) are tracked separately from points.</p>
+  </details>
+
+  <section class="table-wrap" aria-label="Athlete Blackjack table">
+    <div class="scorebar">
+      <span class="pill score">Score <b id="sessionScore">0</b></span>
+      <span class="pill">Best hand <b id="bestHand">—</b></span>
+      <span class="pill">Exact streak <b id="exactStreak">0</b></span>
+      <span class="pill">Numbers known <b id="knowSession">—</b></span>
+      <span class="pill">Chips <b id="chips">500</b></span>
+      <span class="pill">Bet <b id="betDisplay">25</b></span>
+      <span class="pill">Record <b id="record">0–0–0</b></span>
+    </div>
+
+    <div class="zone-label">Dealer</div>
+    <div class="hand" id="dealerHand"></div>
+    <div class="calc" id="dealerCalc" style="display:none"></div>
+
+    <div class="message" id="message" aria-live="polite">Place your bet and deal.</div>
+    <div class="knowledge" id="knowledge"></div>
+    <div class="hand-score" id="handScore"></div>
+
+    <div class="zone-label">Your hand</div>
+    <div class="hand" id="playerHand"></div>
+    <div class="calc" id="playerCalc" style="display:none"></div>
+
+    <div class="controls" id="betControls">
+      <button class="chip b10" data-bet="10" aria-label="Bet 10">10</button>
+      <button class="chip b25 selected" data-bet="25" aria-label="Bet 25">25</button>
+      <button class="chip b50" data-bet="50" aria-label="Bet 50">50</button>
+    </div>
+    <div class="controls">
+      <button id="dealBtn">Deal</button>
+      <button id="hitBtn" class="secondary" disabled>Hit</button>
+      <button id="standBtn" class="secondary" disabled>Stand</button>
+      <button id="newHandBtn" style="display:none">New hand</button>
+      <button id="rebuyBtn" style="display:none">Rebuy 500</button>
+      <button id="shareBtn" class="secondary">End session / share summary</button>
+    </div>
+
+    <div class="summary-panel" id="summaryPanel">
+      <textarea id="summaryText" readonly aria-label="Session summary"></textarea>
+      <div class="controls">
+        <button id="copySummaryBtn">Copy summary</button>
+        <button id="newSessionBtn" class="secondary">Start new session</button>
+        <button id="closeSummaryBtn" class="secondary">Keep playing</button>
+      </div>
+      <div class="copy-status" id="copyStatus" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <p class="fine">Each athlete's number is the one they're best known for, usually with the team shown. Free to play, no sign-up, nothing is sent anywhere, and the chips are not real money. Spot a wrong number? Let us know on X.</p>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Siga<span>zette</span></div>
+      <p class="footer-tag">Independent sports and culture opinion.</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/rankings">Rankings</a></li>
+      <li><a href="/athlete-blackjack">Athlete Blackjack</a></li>
+      <li><a href="/about">About</a></li>
+      <li><a href="https://x.com/theSigazetteMag" target="_blank" rel="noopener">X</a></li>
+    </ul>
+  </div>
+  <p class="footer-copy">© 2026 Sigazette</p>
+</footer>
+
+<script>
+'use strict';
+/* Athlete pool: [name, team, sport, jersey number]. Team = the team most tied to that number. */
+var POOL = [["Patrick Mahomes", "Kansas City Chiefs", "NFL", 15],
+["Josh Allen", "Buffalo Bills", "NFL", 17],
+["Joe Burrow", "Cincinnati Bengals", "NFL", 9],
+["Lamar Jackson", "Baltimore Ravens", "NFL", 8],
+["Jalen Hurts", "Philadelphia Eagles", "NFL", 1],
+["Dak Prescott", "Dallas Cowboys", "NFL", 4],
+["Aaron Rodgers", "Green Bay Packers", "NFL", 12],
+["Tom Brady", "New England Patriots", "NFL", 12],
+["Peyton Manning", "Denver Broncos", "NFL", 18],
+["Drew Brees", "New Orleans Saints", "NFL", 9],
+["Russell Wilson", "Seattle Seahawks", "NFL", 3],
+["Justin Herbert", "Los Angeles Chargers", "NFL", 10],
+["Jared Goff", "Detroit Lions", "NFL", 16],
+["Brock Purdy", "San Francisco 49ers", "NFL", 13],
+["Jordan Love", "Green Bay Packers", "NFL", 10],
+["C.J. Stroud", "Houston Texans", "NFL", 7],
+["Matthew Stafford", "Los Angeles Rams", "NFL", 9],
+["Baker Mayfield", "Tampa Bay Buccaneers", "NFL", 6],
+["Sam Darnold", "Seattle Seahawks", "NFL", 14],
+["Caleb Williams", "Chicago Bears", "NFL", 18],
+["Jayden Daniels", "Washington Commanders", "NFL", 5],
+["Saquon Barkley", "Philadelphia Eagles", "NFL", 26],
+["Christian McCaffrey", "San Francisco 49ers", "NFL", 23],
+["Derrick Henry", "Baltimore Ravens", "NFL", 22],
+["Jahmyr Gibbs", "Detroit Lions", "NFL", 0],
+["Bijan Robinson", "Atlanta Falcons", "NFL", 7],
+["Jonathan Taylor", "Indianapolis Colts", "NFL", 28],
+["Josh Jacobs", "Green Bay Packers", "NFL", 8],
+["De'Von Achane", "Miami Dolphins", "NFL", 28],
+["Alvin Kamara", "New Orleans Saints", "NFL", 41],
+["Justin Jefferson", "Minnesota Vikings", "NFL", 18],
+["Ja'Marr Chase", "Cincinnati Bengals", "NFL", 1],
+["Tyreek Hill", "Miami Dolphins", "NFL", 10],
+["CeeDee Lamb", "Dallas Cowboys", "NFL", 88],
+["Amon-Ra St. Brown", "Detroit Lions", "NFL", 14],
+["A.J. Brown", "Philadelphia Eagles", "NFL", 11],
+["Davante Adams", "Los Angeles Rams", "NFL", 17],
+["Mike Evans", "Tampa Bay Buccaneers", "NFL", 13],
+["Puka Nacua", "Los Angeles Rams", "NFL", 12],
+["Malik Nabers", "New York Giants", "NFL", 1],
+["Marvin Harrison Jr.", "Arizona Cardinals", "NFL", 18],
+["DK Metcalf", "Seattle Seahawks", "NFL", 14],
+["Terry McLaurin", "Washington Commanders", "NFL", 17],
+["George Pickens", "Pittsburgh Steelers", "NFL", 14],
+["Cooper Kupp", "Seattle Seahawks", "NFL", 10],
+["Keenan Allen", "Los Angeles Chargers", "NFL", 13],
+["DJ Moore", "Chicago Bears", "NFL", 2],
+["Travis Kelce", "Kansas City Chiefs", "NFL", 87],
+["George Kittle", "San Francisco 49ers", "NFL", 85],
+["Mark Andrews", "Baltimore Ravens", "NFL", 89],
+["Trey McBride", "Arizona Cardinals", "NFL", 85],
+["Brock Bowers", "Las Vegas Raiders", "NFL", 89],
+["Myles Garrett", "Cleveland Browns", "NFL", 95],
+["T.J. Watt", "Pittsburgh Steelers", "NFL", 90],
+["Micah Parsons", "Green Bay Packers", "NFL", 1],
+["Nick Bosa", "San Francisco 49ers", "NFL", 97],
+["Maxx Crosby", "Las Vegas Raiders", "NFL", 98],
+["Chris Jones", "Kansas City Chiefs", "NFL", 95],
+["Aaron Donald", "Los Angeles Rams", "NFL", 99],
+["Jalen Ramsey", "Los Angeles Rams", "NFL", 5],
+["Sauce Gardner", "Indianapolis Colts", "NFL", 1],
+["Patrick Surtain II", "Denver Broncos", "NFL", 2],
+["Fred Warner", "San Francisco 49ers", "NFL", 54],
+["Khalil Mack", "Los Angeles Chargers", "NFL", 52],
+["Von Miller", "Denver Broncos", "NFL", 58],
+["J.J. Watt", "Houston Texans", "NFL", 99],
+["Ray Lewis", "Baltimore Ravens", "NFL", 52],
+["Deion Sanders", "Dallas Cowboys", "NFL", 21],
+["Aidan Hutchinson", "Detroit Lions", "NFL", 97],
+["Jalen Carter", "Philadelphia Eagles", "NFL", 98],
+["Connor McDavid", "Edmonton Oilers", "NHL", 97],
+["Leon Draisaitl", "Edmonton Oilers", "NHL", 29],
+["Sidney Crosby", "Pittsburgh Penguins", "NHL", 87],
+["Alex Ovechkin", "Washington Capitals", "NHL", 8],
+["Nathan MacKinnon", "Colorado Avalanche", "NHL", 29],
+["Auston Matthews", "Toronto Maple Leafs", "NHL", 34],
+["David Pastrnak", "Boston Bruins", "NHL", 88],
+["Nikita Kucherov", "Tampa Bay Lightning", "NHL", 86],
+["Matthew Tkachuk", "Florida Panthers", "NHL", 19],
+["Jack Eichel", "Vegas Golden Knights", "NHL", 9],
+["Mitch Marner", "Vegas Golden Knights", "NHL", 93],
+["Quinn Hughes", "Minnesota Wild", "NHL", 43],
+["Elias Pettersson", "Vancouver Canucks", "NHL", 40],
+["Kirill Kaprizov", "Minnesota Wild", "NHL", 97],
+["Mikko Rantanen", "Dallas Stars", "NHL", 96],
+["William Nylander", "Toronto Maple Leafs", "NHL", 88],
+["Artemi Panarin", "New York Rangers", "NHL", 10],
+["Jack Hughes", "New Jersey Devils", "NHL", 86],
+["Cale Makar", "Colorado Avalanche", "NHL", 8],
+["Victor Hedman", "Tampa Bay Lightning", "NHL", 77],
+["Connor Hellebuyck", "Winnipeg Jets", "NHL", 37],
+["Igor Shesterkin", "New York Rangers", "NHL", 31],
+["Andrei Vasilevskiy", "Tampa Bay Lightning", "NHL", 88],
+["Brad Marchand", "Florida Panthers", "NHL", 63],
+["Patrick Kane", "Detroit Red Wings", "NHL", 88],
+["Steven Stamkos", "Nashville Predators", "NHL", 91],
+["Evgeni Malkin", "Pittsburgh Penguins", "NHL", 71],
+["John Tavares", "Toronto Maple Leafs", "NHL", 91],
+["Mark Stone", "Vegas Golden Knights", "NHL", 61],
+["Aleksander Barkov", "Florida Panthers", "NHL", 16],
+["Brady Tkachuk", "Ottawa Senators", "NHL", 7],
+["Anze Kopitar", "Los Angeles Kings", "NHL", 11],
+["Macklin Celebrini", "San Jose Sharks", "NHL", 71],
+["Connor Bedard", "Chicago Blackhawks", "NHL", 98],
+["Wayne Gretzky", "Edmonton Oilers", "NHL", 99],
+["Mario Lemieux", "Pittsburgh Penguins", "NHL", 66],
+["Bobby Orr", "Boston Bruins", "NHL", 4],
+["Gordie Howe", "Detroit Red Wings", "NHL", 9],
+["LeBron James", "Cleveland Cavaliers", "NBA", 23],
+["Stephen Curry", "Golden State Warriors", "NBA", 30],
+["Kevin Durant", "Houston Rockets", "NBA", 7],
+["Giannis Antetokounmpo", "Milwaukee Bucks", "NBA", 34],
+["Nikola Jokic", "Denver Nuggets", "NBA", 15],
+["Luka Doncic", "Los Angeles Lakers", "NBA", 77],
+["Shai Gilgeous-Alexander", "Oklahoma City Thunder", "NBA", 2],
+["Jayson Tatum", "Boston Celtics", "NBA", 0],
+["Anthony Edwards", "Minnesota Timberwolves", "NBA", 5],
+["Joel Embiid", "Philadelphia 76ers", "NBA", 21],
+["Devin Booker", "Phoenix Suns", "NBA", 1],
+["Damian Lillard", "Portland Trail Blazers", "NBA", 0],
+["Donovan Mitchell", "Cleveland Cavaliers", "NBA", 45],
+["Jalen Brunson", "New York Knicks", "NBA", 11],
+["Victor Wembanyama", "San Antonio Spurs", "NBA", 1],
+["Chet Holmgren", "Oklahoma City Thunder", "NBA", 7],
+["Paolo Banchero", "Orlando Magic", "NBA", 5],
+["Scottie Barnes", "Toronto Raptors", "NBA", 4],
+["Michael Jordan", "Chicago Bulls", "NBA", 23],
+["Kobe Bryant", "Los Angeles Lakers", "NBA", 24],
+["Shaquille O'Neal", "Los Angeles Lakers", "NBA", 34],
+["Magic Johnson", "Los Angeles Lakers", "NBA", 32],
+["Larry Bird", "Boston Celtics", "NBA", 33],
+["Tim Duncan", "San Antonio Spurs", "NBA", 21],
+["Dirk Nowitzki", "Dallas Mavericks", "NBA", 41],
+["Dwyane Wade", "Miami Heat", "NBA", 3],
+["Allen Iverson", "Philadelphia 76ers", "NBA", 3],
+["Shohei Ohtani", "Los Angeles Dodgers", "MLB", 17],
+["Aaron Judge", "New York Yankees", "MLB", 99],
+["Juan Soto", "New York Mets", "MLB", 22],
+["Mookie Betts", "Los Angeles Dodgers", "MLB", 50],
+["Freddie Freeman", "Los Angeles Dodgers", "MLB", 5],
+["Ronald Acuña Jr.", "Atlanta Braves", "MLB", 13],
+["Fernando Tatis Jr.", "San Diego Padres", "MLB", 23],
+["Manny Machado", "San Diego Padres", "MLB", 13],
+["Bryce Harper", "Philadelphia Phillies", "MLB", 3],
+["Kyle Schwarber", "Philadelphia Phillies", "MLB", 12],
+["Trea Turner", "Philadelphia Phillies", "MLB", 7],
+["Francisco Lindor", "New York Mets", "MLB", 12],
+["Vladimir Guerrero Jr.", "Toronto Blue Jays", "MLB", 27],
+["Jose Ramirez", "Cleveland Guardians", "MLB", 11],
+["Bobby Witt Jr.", "Kansas City Royals", "MLB", 7],
+["Gunnar Henderson", "Baltimore Orioles", "MLB", 2],
+["Julio Rodriguez", "Seattle Mariners", "MLB", 44],
+["Cal Raleigh", "Seattle Mariners", "MLB", 29],
+["Mike Trout", "Los Angeles Angels", "MLB", 27],
+["Jose Altuve", "Houston Astros", "MLB", 27],
+["Corbin Carroll", "Arizona Diamondbacks", "MLB", 7],
+["Gerrit Cole", "New York Yankees", "MLB", 45],
+["Max Scherzer", "Toronto Blue Jays", "MLB", 31],
+["Ken Griffey Jr.", "Seattle Mariners", "MLB", 24],
+["Ichiro Suzuki", "Seattle Mariners", "MLB", 51],
+["Edgar Martinez", "Seattle Mariners", "MLB", 11],
+["Felix Hernandez", "Seattle Mariners", "MLB", 34],
+["Derek Jeter", "New York Yankees", "MLB", 2],
+["Babe Ruth", "New York Yankees", "MLB", 3],
+["Lionel Messi", "Inter Miami", "Soccer", 10],
+["Cristiano Ronaldo", "Al-Nassr", "Soccer", 7],
+["Kylian Mbappe", "Real Madrid", "Soccer", 10],
+["Erling Haaland", "Manchester City", "Soccer", 9],
+["Lamine Yamal", "Barcelona", "Soccer", 10],
+["Jude Bellingham", "Real Madrid", "Soccer", 5],
+["Vinicius Junior", "Real Madrid", "Soccer", 7],
+["Mohamed Salah", "Liverpool", "Soccer", 11],
+["Kevin De Bruyne", "Manchester City", "Soccer", 17],
+["Harry Kane", "Bayern Munich", "Soccer", 9],
+["Jamal Musiala", "Bayern Munich", "Soccer", 10],
+["Florian Wirtz", "Liverpool", "Soccer", 7],
+["Bukayo Saka", "Arsenal", "Soccer", 7],
+["Son Heung-min", "LAFC", "Soccer", 7],
+["Thomas Müller", "Vancouver Whitecaps", "Soccer", 13],
+["Alphonso Davies", "Bayern Munich", "Soccer", 19],
+["Robert Lewandowski", "Barcelona", "Soccer", 9],
+["Jerry Rice", "San Francisco 49ers", "NFL", 80],
+["Randy Moss", "Minnesota Vikings", "NFL", 84],
+["Terrell Owens", "San Francisco 49ers", "NFL", 81],
+["Calvin Johnson", "Detroit Lions", "NFL", 81],
+["Lawrence Taylor", "New York Giants", "NFL", 56],
+["Reggie White", "Philadelphia Eagles", "NFL", 92],
+["Michael Strahan", "New York Giants", "NFL", 92],
+["Walter Payton", "Chicago Bears", "NFL", 34],
+["Barry Sanders", "Detroit Lions", "NFL", 20],
+["Emmitt Smith", "Dallas Cowboys", "NFL", 22],
+["Joe Montana", "San Francisco 49ers", "NFL", 16],
+["Troy Aikman", "Dallas Cowboys", "NFL", 8],
+["Dan Marino", "Miami Dolphins", "NFL", 13],
+["John Elway", "Denver Broncos", "NFL", 7],
+["Brett Favre", "Green Bay Packers", "NFL", 4],
+["Ed Reed", "Baltimore Ravens", "NFL", 20],
+["Rob Gronkowski", "New England Patriots", "NFL", 87],
+["Julio Jones", "Atlanta Falcons", "NFL", 11],
+["Larry Fitzgerald", "Arizona Cardinals", "NFL", 11],
+["Jason Kelce", "Philadelphia Eagles", "NFL", 62],
+["Jaromir Jagr", "Pittsburgh Penguins", "NHL", 68],
+["Steve Yzerman", "Detroit Red Wings", "NHL", 19],
+["Mark Messier", "New York Rangers", "NHL", 11],
+["Pavel Bure", "Vancouver Canucks", "NHL", 10],
+["Henrik Sedin", "Vancouver Canucks", "NHL", 33],
+["Daniel Sedin", "Vancouver Canucks", "NHL", 22],
+["Steve Nash", "Phoenix Suns", "NBA", 13],
+["Kareem Abdul-Jabbar", "Los Angeles Lakers", "NBA", 33],
+["Wilt Chamberlain", "Philadelphia Warriors", "NBA", 13],
+["Bill Russell", "Boston Celtics", "NBA", 6],
+["Hakeem Olajuwon", "Houston Rockets", "NBA", 34],
+["Charles Barkley", "Phoenix Suns", "NBA", 34],
+["Vince Carter", "Toronto Raptors", "NBA", 15],
+["Jackie Robinson", "Brooklyn Dodgers", "MLB", 42],
+["Hank Aaron", "Atlanta Braves", "MLB", 44],
+["Willie Mays", "San Francisco Giants", "MLB", 24],
+["Mickey Mantle", "New York Yankees", "MLB", 7],
+["Barry Bonds", "San Francisco Giants", "MLB", 25],
+["Pelé", "Santos", "Soccer", 10],
+["Diego Maradona", "Napoli", "Soccer", 10],
+["Zinedine Zidane", "Real Madrid", "Soccer", 5],
+["David Beckham", "Manchester United", "Soccer", 7],
+["Thierry Henry", "Arsenal", "Soccer", 14]
+];
+
+var TARGET = 198, DEALER_STAND = 160, BJ_LOW = 190;
+var chips = 500, bet = 25;
+var wins = 0, losses = 0, pushes = 0;
+var knowExact = 0, knowTotal = 0;   // exact guesses / guesses scored (dealer face-up counts only if guessed)
+/* Scoring session state */
+var sessionScore = 0, bestHand = 0, handsPlayed = 0;
+var exactStreak = 0, bestStreak = 0;
+/* Per-hand scoring state, reset on deal */
+var handGuessPoints = 0, handExact = 0, handGuessed = 0, handDistSum = 0;
+var shoe = [];
+var player = [], dealer = [];        // {name, team, sport, num, guess, revealed}
+var phase = 'betting';               // betting | playing | revealing | done
+
+function $(id) { return document.getElementById(id); }
+function isWild(n) { return n >= 80 && n <= 99; }
+
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function newShoe() { shoe = shuffle(POOL.slice()); }
+function inPlayNames() {
+  var s = {};
+  player.concat(dealer).forEach(function (c) { s[c.name] = true; });
+  return s;
+}
+function draw() {
+  var used = inPlayNames();
+  if (shoe.length < 20) {
+    /* Rebuild the shoe from everyone not currently on the table. */
+    shoe = shuffle(POOL.filter(function (a) { return !used[a[0]]; }));
+  }
+  var a;
+  do { a = shoe.pop(); } while (a && used[a[0]]);
+  if (!a) { shoe = shuffle(POOL.filter(function (x) { return !used[x[0]]; })); a = shoe.pop(); }
+  return { name: a[0], team: a[1], sport: a[2], num: a[3], guess: '', revealed: false, verdict: '', scored: false };
+}
+
+/* All possible totals for a list of numbers, wilds counting full or last digit. */
+function possibleTotals(nums) {
+  var totals = [0];
+  nums.forEach(function (n) {
+    var next = [];
+    totals.forEach(function (t) {
+      next.push(t + n);
+      if (isWild(n)) next.push(t + (n % 10));
+    });
+    totals = next.filter(function (v, i) { return next.indexOf(v) === i; });
+  });
+  return totals.sort(function (a, b) { return a - b; });
+}
+/* Best total: highest <= TARGET, else lowest (bust). */
+function bestTotal(nums) {
+  var ts = possibleTotals(nums), best = null;
+  ts.forEach(function (t) { if (t <= TARGET) best = t; });
+  return best === null ? ts[0] : best;
+}
+function isBust(nums) { return possibleTotals(nums)[0] > TARGET; }
+function isSoft(nums) { return nums.some(isWild) && possibleTotals(nums).length > 1; }
+
+/* Scoring: exact guess 100, minus 10 per number missed, floor 0. */
+function guessPoints(guess, trueNum) {
+  return Math.max(0, 100 - 10 * Math.abs(guess - trueNum));
+}
+/* Hand points on top of guess points (which pay even on a loss/bust). */
+function handPointsFor(result) {
+  if (result === 'blackjack') return 300;
+  if (result === 'win') return 200;
+  if (result === 'push') return 50;
+  return 0; // lose / bust
+}
+function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function cardHTML(c, opts) {
+  opts = opts || {};
+  if (opts.hole && !c.revealed) {
+    return '<div class="card hole"><div class="q">?</div><div class="team" style="color:#e8c15a">Dealer hole card</div></div>';
+  }
+  var jersey = c.revealed
+    ? '<div class="jersey">#' + c.num + (isWild(c.num) ? '<span class="wild-tag">WILD</span>' : '') + '</div>'
+    : '<div class="jersey hidden-num">#?</div>';
+  var guessRow = '';
+  if (opts.guessable) {
+    guessRow = '<div class="guess-row"><label>Your guess</label>' +
+      '<input type="number" inputmode="numeric" min="0" max="99" placeholder="?" ' +
+      'data-side="' + opts.side + '" data-idx="' + opts.idx + '" value="' + esc(c.guess) + '"' +
+      (phase !== 'playing' ? ' disabled' : '') + '>' +
+      '<div class="guess-verdict" id="verdict-' + opts.side + '-' + opts.idx + '">' + (c.verdict || '') + '</div></div>';
+  }
+  return '<div class="card"><div class="sport">' + esc(c.sport) + '</div>' +
+    '<div class="name">' + esc(c.name) + '</div>' +
+    '<div class="team">' + esc(c.team) + '</div>' + jersey + guessRow + '</div>';
+}
+
+function render() {
+  $('dealerHand').innerHTML = dealer.map(function (c, i) {
+    return cardHTML(c, { hole: i === 1, guessable: i === 0 && phase !== 'betting', side: 'dealer', idx: i });
+  }).join('');
+  $('playerHand').innerHTML = player.map(function (c, i) {
+    return cardHTML(c, { guessable: true, side: 'player', idx: i });
+  }).join('');
+  document.querySelectorAll('.guess-row input').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var hand = inp.dataset.side === 'player' ? player : dealer;
+      hand[Number(inp.dataset.idx)].guess = inp.value;
+      updateCalcs();
+    });
+  });
+  $('chips').textContent = chips;
+  $('betDisplay').textContent = bet;
+  $('record').textContent = wins + '–' + losses + '–' + pushes;
+  $('knowSession').textContent = knowTotal ? knowExact + '/' + knowTotal : '—';
+  $('sessionScore').textContent = fmt(sessionScore);
+  $('bestHand').textContent = handsPlayed ? fmt(bestHand) : '—';
+  $('exactStreak').textContent = exactStreak + (bestStreak > exactStreak ? ' (best ' + bestStreak + ')' : '');
+  updateCalcs();
+}
+
+function guessNums(hand, onlyFirst) {
+  var cards = onlyFirst ? hand.slice(0, 1) : hand;
+  var nums = [], missing = 0;
+  cards.forEach(function (c) {
+    var g = parseInt(c.guess, 10);
+    if (c.guess === '' || isNaN(g) || g < 0 || g > 99) missing++;
+    else nums.push(g);
+  });
+  return { nums: nums, missing: missing };
+}
+
+function calcText(label, hand, onlyFirst) {
+  var r = guessNums(hand, onlyFirst);
+  if (!r.nums.length) return label + ': enter your guesses to see your total.';
+  var ts = possibleTotals(r.nums);
+  var best = bestTotal(r.nums);
+  var html;
+  if (isSoft(r.nums) && ts.length > 1) {
+    var others = ts.filter(function (t) { return t !== best; });
+    html = label + ' (by your guesses): <span class="big">soft ' + best + '</span> or ' + others.join(' / ');
+  } else {
+    html = label + ' (by your guesses): <span class="big">' + best + '</span>';
+  }
+  if (isBust(r.nums)) html += ' — that busts if your guesses are right.';
+  else if (best >= BJ_LOW && r.nums.length === 2 && !onlyFirst) html += ' — blackjack range if you\'re right.';
+  if (r.missing) html += '<div class="sub">' + r.missing + ' guess' + (r.missing > 1 ? 'es' : '') + ' still blank — not counted above.</div>';
+  return html;
+}
+
+function updateCalcs() {
+  var pc = $('playerCalc'), dc = $('dealerCalc');
+  if (phase === 'betting' || !player.length) { pc.style.display = 'none'; dc.style.display = 'none'; return; }
+  pc.style.display = 'block';
+  if (phase === 'playing') {
+    pc.innerHTML = calcText('Your total', player, false);
+    dc.style.display = 'block';
+    dc.innerHTML = calcText('Dealer showing', dealer, true) +
+      '<div class="sub">Plus one hole card you can\'t see. Dealer stands on ' + DEALER_STAND + '.</div>';
+  }
+}
+
+function setControls() {
+  $('dealBtn').style.display = phase === 'betting' ? '' : 'none';
+  $('betControls').style.display = phase === 'betting' ? '' : 'none';
+  $('hitBtn').disabled = phase !== 'playing';
+  $('standBtn').disabled = phase !== 'playing';
+  $('hitBtn').style.display = phase === 'playing' || phase === 'revealing' ? '' : 'none';
+  $('standBtn').style.display = phase === 'playing' || phase === 'revealing' ? '' : 'none';
+  $('newHandBtn').style.display = phase === 'done' && chips >= 10 ? '' : 'none';
+  $('rebuyBtn').style.display = phase === 'done' && chips < 10 ? '' : 'none';
+}
+
+function deal() {
+  if (chips < bet) { $('message').textContent = 'Not enough chips for that bet — pick a smaller chip.'; return; }
+  chips -= bet;
+  player = [draw(), draw()];
+  dealer = [draw(), draw()];
+  phase = 'playing';
+  handGuessPoints = 0; handExact = 0; handGuessed = 0; handDistSum = 0;
+  $('summaryPanel').style.display = 'none';
+  $('message').textContent = 'Guess the numbers, then hit or stand. Closest to 198 wins.';
+  $('knowledge').textContent = '';
+  $('handScore').innerHTML = '';
+  render(); setControls();
+  var first = document.querySelector('#playerHand input');
+  if (first) first.focus();
+}
+
+function hit() {
+  if (phase !== 'playing') return;
+  player.push(draw());
+  render(); setControls();
+  var inputs = document.querySelectorAll('#playerHand input');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+function trueNums(hand) { return hand.map(function (c) { return c.num; }); }
+
+/* Score one revealed card's guess. Called only after c.revealed is true, so
+   no true number (or distance from it) can leak before the reveal.
+   Player cards always score (blank guess = 0, breaks the streak); the
+   dealer's face-up card scores only if the player actually guessed it. */
+function scoreCard(c, isDealerFaceUp) {
+  if (!c.revealed || c.scored) return 0;
+  c.scored = true;
+  var g = parseInt(c.guess, 10);
+  if (c.guess === '' || isNaN(g) || g < 0 || g > 99) {
+    if (!isDealerFaceUp) {
+      exactStreak = 0;
+      c.verdict = '<span class="miss">no guess — it was #' + c.num + ' · +0 pts</span>';
+    }
+    return 0;
+  }
+  var d = Math.abs(g - c.num);
+  var pts = guessPoints(g, c.num);
+  handGuessPoints += pts;
+  sessionScore += pts;
+  handGuessed++; knowTotal++; handDistSum += d;
+  if (d === 0) {
+    handExact++; knowExact++;
+    exactStreak++;
+    if (exactStreak > bestStreak) bestStreak = exactStreak;
+    c.verdict = '<span class="exact">nailed it · +' + pts + ' pts</span>';
+  } else {
+    exactStreak = 0;
+    c.verdict = '<span class="miss">you said ' + g + ' — off by ' + d + ' · +' + pts + ' pts</span>';
+  }
+  return pts;
+}
+
+function updateKnowledge() {
+  var avg = handGuessed ? (handDistSum / handGuessed).toFixed(1) : '—';
+  $('knowledge').textContent = 'Knowledge score: ' + handExact + '-for-' + handGuessed +
+    ' on numbers' + (handGuessed ? ', average miss ' + avg : '') + '.';
+}
+
+function settle(result, msg) {
+  if (result === 'win') { chips += bet * 2; wins++; }
+  else if (result === 'blackjack') { chips += bet + Math.floor(bet * 1.5); wins++; }
+  else if (result === 'push') { chips += bet; pushes++; }
+  else { losses++; }
+  /* Guess points were already banked card-by-card at reveal (they pay even
+     on a loss/bust); hand points land here. */
+  var hp = handPointsFor(result);
+  sessionScore += hp;
+  var handTotal = handGuessPoints + hp;
+  handsPlayed++;
+  if (handTotal > bestHand) bestHand = handTotal;
+  phase = 'done';
+  $('message').textContent = msg;
+  updateKnowledge();
+  $('handScore').innerHTML = 'Hand score: <b>' + fmt(handTotal) + ' pts</b> (' +
+    fmt(handGuessPoints) + ' guess + ' + fmt(hp) + ' hand) · Session: <b>' + fmt(sessionScore) + ' pts</b>';
+  render(); setControls();
+}
+
+async function stand() {
+  if (phase !== 'playing') return;
+  phase = 'revealing';
+  setControls(); render();
+
+  /* Reveal player's numbers one by one, scoring each guess as it flips. */
+  for (var i = 0; i < player.length; i++) {
+    await sleep(650);
+    player[i].revealed = true;
+    scoreCard(player[i], false);
+    render();
+  }
+  updateKnowledge();
+  var pNums = trueNums(player);
+  var pTotal = bestTotal(pNums);
+  var pBJ = player.length === 2 && pTotal >= BJ_LOW && pTotal <= TARGET;
+  $('playerCalc').innerHTML = 'Your true total: <span class="big">' + pTotal + '</span>' +
+    (isSoft(pNums) ? ' (wilds shrunk to keep you alive)' : '');
+
+  if (isBust(pNums)) {
+    /* Guess points pay even on a bust, so flip the dealer's face-up athlete
+       to score that guess if there is one. The hole card stays hidden. */
+    await sleep(650);
+    dealer[0].revealed = true;
+    scoreCard(dealer[0], true);
+    render();
+    $('dealerCalc').style.display = 'block';
+    $('dealerCalc').innerHTML = 'Dealer showing: <span class="big">#' + dealer[0].num + '</span>' +
+      '<div class="sub">Hole card stays hidden — you busted.</div>';
+    settle('lose', 'Bust at ' + possibleTotals(pNums)[0] + '. The numbers were not what you thought. Dealer wins ' + bet + '.');
+    return;
+  }
+
+  /* Dealer hole card flips; dealer plays out, numbers revealed as dealt. */
+  await sleep(800);
+  dealer[1].revealed = true;
+  dealer[0].revealed = true;
+  scoreCard(dealer[0], true);
+  render();
+  var dNums = trueNums(dealer);
+  $('dealerCalc').innerHTML = 'Dealer total: <span class="big">' + bestTotal(dNums) + '</span>';
+  var dBJ = dealer.length === 2 && bestTotal(dNums) >= BJ_LOW && bestTotal(dNums) <= TARGET;
+
+  if (pBJ || dBJ) {
+    if (pBJ && dBJ) settle('push', 'Both blackjack — ' + pTotal + ' vs ' + bestTotal(dNums) + '. Push, bet returned.');
+    else if (pBJ) settle('blackjack', 'Blackjack! ' + pTotal + ' with two athletes pays 3:2. You win ' + Math.floor(bet * 1.5) + '.');
+    else settle('lose', 'Dealer blackjack at ' + bestTotal(dNums) + '. Your ' + pTotal + ' never had a chance. Dealer wins ' + bet + '.');
+    return;
+  }
+
+  while (!isBust(dNums) && bestTotal(dNums) < DEALER_STAND) {
+    await sleep(800);
+    var c = draw(); c.revealed = true;
+    dealer.push(c);
+    render();
+    dNums = trueNums(dealer);
+    $('dealerCalc').innerHTML = 'Dealer total: <span class="big">' + bestTotal(dNums) + '</span>' +
+      (isBust(dNums) ? ' — bust!' : bestTotal(dNums) >= DEALER_STAND ? ' — dealer stands.' : ' — dealer hits again…');
+  }
+
+  var dTotal = bestTotal(dNums);
+  if (isBust(dNums)) settle('win', 'Dealer busts at ' + possibleTotals(dNums)[0] + '. Your ' + pTotal + ' wins ' + bet + '.');
+  else if (pTotal > dTotal) settle('win', pTotal + ' beats ' + dTotal + '. You win ' + bet + '.');
+  else if (pTotal < dTotal) settle('lose', 'Dealer ' + dTotal + ' beats your ' + pTotal + '. Dealer wins ' + bet + '.');
+  else settle('push', 'Dead even at ' + pTotal + '. Push, bet returned.');
+}
+
+function newHand() {
+  player = []; dealer = [];
+  phase = 'betting';
+  if (bet > chips) bet = chips >= 50 ? 50 : chips >= 25 ? 25 : 10;
+  document.querySelectorAll('button.chip').forEach(function (b) {
+    b.classList.toggle('selected', Number(b.dataset.bet) === bet);
+  });
+  $('message').textContent = 'Place your bet and deal.';
+  $('knowledge').textContent = '';
+  $('handScore').innerHTML = '';
+  render(); setControls();
+}
+
+function sessionSummary() {
+  return 'Athlete Blackjack — Sigazette\n' +
+    fmt(sessionScore) + ' points in ' + handsPlayed + (handsPlayed === 1 ? ' hand' : ' hands') + '\n' +
+    knowExact + '-for-' + knowTotal + ' on numbers\n' +
+    'Best hand: ' + fmt(bestHand) + ' points\n' +
+    'Best exact streak: ' + bestStreak + '\n' +
+    'Record: ' + wins + '–' + losses + '–' + pushes;
+}
+
+function showSummary() {
+  $('summaryText').value = sessionSummary();
+  $('copyStatus').textContent = '';
+  $('summaryPanel').style.display = 'block';
+  copySummary();
+}
+
+async function copySummary() {
+  var text = $('summaryText').value || sessionSummary();
+  $('summaryText').value = text;
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard API');
+    await navigator.clipboard.writeText(text);
+    $('copyStatus').textContent = 'Copied — paste it anywhere to share.';
+  } catch (e) {
+    /* Fallback: select the text so it can be copied by hand. */
+    var ta = $('summaryText');
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    $('copyStatus').textContent = ok
+      ? 'Copied — paste it anywhere to share.'
+      : 'Copy didn\'t work here — the summary above is selected, copy it by hand.';
+  }
+}
+
+function newSession() {
+  chips = 500; bet = 25;
+  wins = 0; losses = 0; pushes = 0;
+  knowExact = 0; knowTotal = 0;
+  sessionScore = 0; bestHand = 0; handsPlayed = 0;
+  exactStreak = 0; bestStreak = 0;
+  handGuessPoints = 0; handExact = 0; handGuessed = 0; handDistSum = 0;
+  $('summaryPanel').style.display = 'none';
+  newHand();
+}
+
+document.querySelectorAll('button.chip').forEach(function (b) {
+  b.addEventListener('click', function () {
+    bet = Number(b.dataset.bet);
+    document.querySelectorAll('button.chip').forEach(function (x) { x.classList.remove('selected'); });
+    b.classList.add('selected');
+    render();
+  });
+});
+$('dealBtn').addEventListener('click', deal);
+$('hitBtn').addEventListener('click', hit);
+$('standBtn').addEventListener('click', stand);
+$('newHandBtn').addEventListener('click', newHand);
+$('rebuyBtn').addEventListener('click', function () { chips = 500; newHand(); });
+$('shareBtn').addEventListener('click', showSummary);
+$('copySummaryBtn').addEventListener('click', copySummary);
+$('newSessionBtn').addEventListener('click', newSession);
+$('closeSummaryBtn').addEventListener('click', function () { $('summaryPanel').style.display = 'none'; });
+
+newShoe();
+render(); setControls();
+</script>
+</body>
+</html>

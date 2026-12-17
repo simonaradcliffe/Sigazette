@@ -264,10 +264,12 @@ footer{background:var(--accent);color:#fff;margin-top:4rem;padding:3rem 0 2rem;}
 
 /* MOBILE */
 @media(max-width:720px){
-  .nav-top{height:56px;}
-  .nav-right{gap:.9rem;}
-  .nav-links{gap:.9rem;}
-  .nav-links a{font-size:14px;}
+  .nav-top{height:auto;min-height:56px;flex-wrap:wrap;row-gap:.2rem;padding-top:.45rem;padding-bottom:.35rem;}
+  .nav-right{display:contents;}
+  .nav-search{order:2;margin-left:auto;}
+  .nav-links{order:3;width:100%;gap:1.1rem;justify-content:space-between;}
+  .nav-links a{font-size:13px;}
+  .hide-sm{display:none;}
   .nav-search{width:96px;padding:6px 12px;font-size:13px;}
   .nav-search:focus{width:130px;}
   .page{padding:0 1rem 1.5rem;}
@@ -313,6 +315,7 @@ footer{background:var(--accent);color:#fff;margin-top:4rem;padding:3rem 0 2rem;}
       <ul class="nav-links">
         <li><a href="/" onclick="return navTo(event,'home')">Home</a></li>
         <li><a href="/rankings">Rankings</a></li>
+        <li><a href="/athlete-blackjack"><span class="hide-sm">Athlete </span>Blackjack</a></li>
         <li><a href="/about" onclick="return navTo(event,'about')">About</a></li>
       </ul>
       <input class="nav-search" type="search" placeholder="Search" aria-label="Search articles" id="search-input" oninput="handleSearch(this.value)" onkeydown="if(event.key==='Enter')doSearch()"/>
@@ -390,6 +393,7 @@ footer{background:var(--accent);color:#fff;margin-top:4rem;padding:3rem 0 2rem;}
     <ul class="footer-links">
       <li><a href="/" onclick="return navTo(event,'home')">Home</a></li>
       <li><a href="/rankings">Rankings</a></li>
+      <li><a href="/athlete-blackjack">Athlete Blackjack</a></li>
       <li><a href="/about" onclick="return navTo(event,'about')">About</a></li>
       <li><a href="https://x.com/theSigazetteMag" target="_blank" rel="noopener">X</a></li>
       <li><a id="footer-email" class="hidden" href="#">Contact</a></li>
