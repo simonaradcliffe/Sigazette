@@ -1,3 +1,9 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=604800
+
 /admin-ui
   X-Robots-Tag: noindex, nofollow
 /admin-ui.html

@@ -331,9 +331,7 @@ footer{background:var(--accent);color:#fff;margin-top:4rem;padding:3rem 0 2rem;}
       <div id="featured-section"></div>
       <h2 class="section-label">Latest</h2>
       <div class="post-list" id="post-list"><div class="loading">Loading articles...</div></div>
-      <div id="home-empty" class="empty-state hidden">
-        <p>No articles published yet. Check back soon.</p>
-      </div>
+      <div id="home-empty" class="empty-state hidden"></div>
     </main>
   </div>
 </div>
@@ -426,6 +424,44 @@ function initials(n){return n.trim().split(' ').map(w=>w[0]||'').join('').toUppe
 function fmtDate(ts){if(!ts)return '';const d=ts.toDate?ts.toDate():new Date(ts);return d.toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'});}
 function uid(){return 'p'+Date.now()+Math.random().toString(36).slice(2,5);}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* SLUGS: keep this block identical in index.html and the Worker. */
+const SLUG_STOP = new Set(['a','an','the','is','are','was','were','of','for','and','to','in','on','at','so','why','but','or']);
+function slugify(t) {
+  const s = String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/['\u2019`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  let w = s.split(' ').filter(Boolean);
+  const kept = w.filter((x) => !SLUG_STOP.has(x));
+  if (kept.length) w = kept;
+  let out = '';
+  for (const x of w) {
+    const n = out ? out + '-' + x : x;
+    if (n.length > 60) { if (!out) out = x.slice(0, 60); break; }
+    out = n;
+  }
+  return out;
+}
+// items: [{id, title, slug?, dateMs}] -> { id: slug }. Stored slugs win; the rest are derived from the title,
+// oldest first, and a clash gets a short suffix taken from the article id (so it never changes).
+function assignSlugs(items) {
+  const taken = new Set(), map = {};
+  items.forEach((x) => { if (x.slug) { map[x.id] = x.slug; taken.add(x.slug); } });
+  items.filter((x) => !x.slug).sort((a, b) => (a.dateMs - b.dateMs) || (a.id < b.id ? -1 : 1)).forEach((x) => {
+    const base = slugify(x.title) || ('article-' + x.id.slice(0, 6).toLowerCase());
+    let s = base, n = 4;
+    while (taken.has(s)) { s = base.slice(0, 54) + '-' + x.id.slice(0, n).toLowerCase(); n++; }
+    taken.add(s); map[x.id] = s;
+  });
+  return map;
+}
+/* END SLUGS */
+let slugById={};
+const dateMsOf=a=>a.date?(a.date.toMillis?a.date.toMillis():Date.parse(a.date)||0):0;
+function refreshSlugs(){slugById=assignSlugs(articles.map(a=>({id:a.id,title:a.title,slug:a.slug,dateMs:dateMsOf(a)})));}
+const aslug=a=>slugById[a.id]||a.id;
+const artPath=a=>'/article/'+aslug(a);
+const artUrlOf=a=>'https://www.sigazette.com'+artPath(a);
+// A link can carry the keyword slug (new) or the old article id; both find the article.
+const findArticle=ref=>articles.find(x=>x.id===ref)||articles.find(x=>slugById[x.id]===ref)||articles.find(x=>slugById[x.id]===String(ref).toLowerCase());
 /* Images: serve hotlinked photos through Cloudflare's resizer (smaller + modern formats). If that ever fails
    (not enabled, quota used up, source blocks it) imgFail() quietly falls back to the original URL. */
 const RESIZE_IMAGES=true;
@@ -453,7 +489,7 @@ const VIEWS=['home-view','article-view','admin-panel','search-view','about-view'
 function showOnly(id){VIEWS.forEach(v=>{const e=document.getElementById(v);if(e)e.style.display='none';});document.getElementById(id).style.display='block';}
 window.showHome=()=>{history.pushState(null,'','https://www.sigazette.com/');showOnly('home-view');currentArticleId=null;document.getElementById('search-input').value='';document.title='Sigazette — Independent Sports & Culture Opinion';setCanonical('https://www.sigazette.com/');};
 window.showAbout=()=>{history.pushState(null,'','https://www.sigazette.com/about');showOnly('about-view');renderAbout();document.title='About — Sigazette';setCanonical('https://www.sigazette.com/about');window.scrollTo(0,0);};
-window.showArticle=(id)=>{currentArticleId=id;history.pushState(null,'','https://www.sigazette.com/article/'+id);showOnly('article-view');renderArticle(id);window.scrollTo(0,0);};
+window.showArticle=(id)=>{currentArticleId=id;const _a=articles.find(x=>x.id===id);history.pushState(null,'',_a?artUrlOf(_a):'https://www.sigazette.com/article/'+id);showOnly('article-view');renderArticle(id);window.scrollTo(0,0);};
 function showAdmin(){showOnly('admin-panel');renderAdminList();loadAboutIntoEditor();}
 window.showTag=(t)=>{
   showOnly('search-view');
@@ -482,13 +518,14 @@ function checkUrl(){
   if(params.get('article'))id=params.get('article');
   else if(path.startsWith('/article/'))id=path.replace('/article/','');
   else if(hash.startsWith('#article-'))id=hash.replace('#article-','');
-  if(id){const a=articles.find(x=>x.id===id);if(a){currentArticleId=id;showOnly('article-view');renderArticle(id);window.scrollTo(0,0);return;}}
+  if(id){const a=findArticle(id);if(a){currentArticleId=a.id;showOnly('article-view');renderArticle(a.id);window.scrollTo(0,0);return;}}
   showOnly('home-view');currentArticleId=null;
 }
 
 /* SHARE */
 window.shareArticle=async(id,title)=>{
-  const url='https://www.sigazette.com/article/'+id;
+  const _a=articles.find(x=>x.id===id);
+  const url=_a?artUrlOf(_a):'https://www.sigazette.com/article/'+id;
   const btn=document.getElementById('share-btn-'+id);
   if(navigator.share){try{await navigator.share({title,url,text:'Check out this article on Sigazette'});}catch(e){}return;}
   try{
@@ -503,6 +540,7 @@ async function loadArticles(){
   try{
     const snap=await getDocs(query(collection(db,'articles'),orderBy('date','desc')));
     articles=snap.docs.map(d=>({id:d.id,...d.data()}));
+    refreshSlugs();
     renderHome();
     if(isAdmin)renderAdminList();
     if((window.location.pathname.startsWith('/article/')||window.location.hash.startsWith('#article-')||new URLSearchParams(window.location.search).get('article'))&&document.getElementById('article-view').style.display!=='block'){checkUrl();}
@@ -586,7 +624,7 @@ window.saveAbout=async()=>{
 /* HOME */
 function renderHome(){
   renderTopics();renderFeatured(articles);renderPostList(articles.slice(1));
-  document.getElementById('home-empty').classList.toggle('hidden',articles.length>0);
+  const _he=document.getElementById('home-empty');_he.innerHTML=articles.length?'':'<p>No articles published yet. Check back soon.</p>';_he.classList.toggle('hidden',articles.length>0);
 }
 const tileHTML=()=>`<span class="tile-mark" aria-hidden="true">S</span>`;
 function thumbHTML(a){
@@ -600,7 +638,7 @@ function postCardHTML(a){
     ${thumbHTML(a)}
     <div class="post-card-body">
       ${a.tag?`<div class="post-card-tag">${a.tag}</div>`:''}
-      <div class="post-card-title"><a href="/article/${a.id}" onclick="return navArticle(event,'${a.id}')">${a.title}</a></div>
+      <div class="post-card-title"><a href="${artPath(a)}" onclick="return navArticle(event,'${a.id}')">${a.title}</a></div>
       <div class="post-card-excerpt">${excerptOf(a,180)}</div>
       <div class="post-meta">${metaHTML(a)}</div>
     </div>
@@ -616,7 +654,7 @@ function renderFeatured(sorted){
       <div class="feat-hero-img">${imgHTML}</div>
       <div class="feat-hero-body">
         ${hero.tag?`<div class="feat-tag">${hero.tag}</div>`:''}
-        <h2><a href="/article/${hero.id}" onclick="return navArticle(event,'${hero.id}')">${hero.title}</a></h2>
+        <h2><a href="${artPath(hero)}" onclick="return navArticle(event,'${hero.id}')">${hero.title}</a></h2>
         <p>${excerptOf(hero,240)}</p>
         <div class="post-meta">${metaHTML(hero)}</div>
       </div>
@@ -638,13 +676,13 @@ function renderArticle(id){
   document.querySelector('meta[name="description"]').content=desc;
   document.querySelector('meta[property="og:title"]').content=a.title+' — Sigazette';
   document.querySelector('meta[property="og:description"]').content=desc;
-  document.querySelector('meta[property="og:url"]').content='https://www.sigazette.com/article/'+id;
+  document.querySelector('meta[property="og:url"]').content=artUrlOf(a);
   document.querySelector('meta[name="twitter:title"]').content=a.title+' — Sigazette';
   document.querySelector('meta[name="twitter:description"]').content=desc;
   const cardImg=(a.img&&/^https:\/\//.test(a.img))?'https://www.sigazette.com/og/'+a.id+'.jpg':'https://www.sigazette.com/og-image.jpg';
   document.querySelector('meta[property="og:image"]').content=cardImg;document.querySelector('meta[name="twitter:image"]').content=cardImg;
   const pub=a.date?(a.date.toDate?a.date.toDate():new Date(a.date)).toISOString():'';
-  const artUrl='https://www.sigazette.com/article/'+id;
+  const artUrl=artUrlOf(a);
   setCanonical(artUrl);
   const ot=document.querySelector('meta[property="og:type"]');if(ot)ot.content='article';
   let sd=document.getElementById('article-sd');
@@ -691,7 +729,7 @@ function renderRelated(currentId,tag){
     <article class="related-card">
       ${a.img?`<img class="related-card-img" src="${ia(a.img,400)}" data-orig="${esc(a.img)}" width="400" height="267" alt="${esc(a.title)}" loading="lazy" decoding="async" onerror="imgFail(this,'related-card-img-placeholder')"/>`:`<div class="related-card-img-placeholder">S</div>`}
       ${a.tag?`<div class="related-card-tag">${a.tag}</div>`:''}
-      <div class="related-card-title"><a href="/article/${a.id}" onclick="return navArticle(event,'${a.id}')">${a.title}</a></div>
+      <div class="related-card-title"><a href="${artPath(a)}" onclick="return navArticle(event,'${a.id}')">${a.title}</a></div>
     </article>`).join('')}</div>`;
 }
 
@@ -791,8 +829,8 @@ window.saveArticle=async()=>{
     const excerpt=document.getElementById('e-excerpt').value.trim();
     const photos=inlinePhotos.filter(p=>p.img);
     try{
-      if(editingId){const updates={title,author,body,tag,excerpt,inlinePhotos:photos};if(img)updates.img=img;await updateDoc(doc(db,'articles',editingId),updates);}
-      else{await addDoc(collection(db,'articles'),{title,author,body,tag,excerpt,img:img||null,inlinePhotos:photos,date:serverTimestamp()});}
+      if(editingId){const updates={title,author,body,tag,excerpt,inlinePhotos:photos};if(img)updates.img=img;const cur=articles.find(x=>x.id===editingId);if(cur&&!cur.slug&&slugById[editingId])updates.slug=slugById[editingId];await updateDoc(doc(db,'articles',editingId),updates);}
+      else{const taken=new Set(Object.values(slugById));let slug=slugify(title)||('article-'+Math.random().toString(36).slice(2,8));while(taken.has(slug))slug=slugify(title).slice(0,54)+'-'+Math.random().toString(36).slice(2,6);await addDoc(collection(db,'articles'),{title,author,body,tag,excerpt,img:img||null,inlinePhotos:photos,slug,date:serverTimestamp()});}
       resetEditor();
       loadArticles();
     }catch(e){alert('Error saving: '+e.message);}
